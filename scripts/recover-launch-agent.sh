@@ -22,6 +22,7 @@ DRY_RUN=false
 AUTO_FIX=false
 VERBOSE=false
 FORCE_TEST=false
+FORCE_TEST_RECOVERY=false
 
 # Logging functions
 log() {
@@ -219,15 +220,16 @@ diagnose() {
         log_warning "Service not in launchctl list"
     fi
     
-    if check_loaded_in_launchd || [[ "$FORCE_TEST" == true ]]; then
+    if check_loaded_in_launchd; then
         loaded=true
-        if [[ "$FORCE_TEST" == true ]]; then
-            log_warning "Service loaded (forced test mode)"
-        else
-            log_success "Service loaded in launchd"
-        fi
+        log_success "Service loaded in launchd"
     else
-        log_warning "Service not loaded in launchd"
+        loaded=false
+        if [[ "$FORCE_TEST" == true ]]; then
+            log_warning "Service not loaded (force test mode)"
+        else
+            log_warning "Service not loaded in launchd"
+        fi
     fi
     
     if check_gateway_running; then
